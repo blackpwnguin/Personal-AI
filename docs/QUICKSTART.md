@@ -42,16 +42,24 @@ The bootstrap script handles everything:
 - **Claude Code check** — Reminds you to install Claude Code if missing
 - **Setup wizard** — Launches the interactive configuration
 
-### 4. Add Your API Keys
+### 4. Add Your API Keys or Configure a Local LLM
 
 ```bash
 # Copy environment template
 cp ~/.claude/.env.example ~/.claude/.env
 
-# Edit with your API keys
+# Edit with your environment choices
 nano ~/.claude/.env
 
-# Required: ANTHROPIC_API_KEY
+# Option A (recommended — Local LLM via Ollama):
+# LLM_PROVIDER=OLLAMA
+# LLM_ENDPOINT=http://localhost:11434/v1
+# LLM_MODEL_NAME=llama3:8b
+# LLM_API_KEY=ollama
+
+# Option B (legacy — Anthropic/Claude):
+# ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
 # Optional: ELEVENLABS_API_KEY for voice
 ```
 
@@ -97,16 +105,24 @@ The bootstrap script handles everything:
 - **Claude Code check** — Reminds you to install Claude Code if missing
 - **Setup wizard** — Launches the interactive configuration
 
-### 4. Add Your API Keys
+### 4. Add Your API Keys or Configure a Local LLM
 
 ```bash
 # Copy environment template
 cp ~/.claude/.env.example ~/.claude/.env
 
-# Edit with your API keys
+# Edit with your environment choices
 nano ~/.claude/.env
 
-# Required: ANTHROPIC_API_KEY
+# Option A (recommended — Local LLM via Ollama):
+# LLM_PROVIDER=OLLAMA
+# LLM_ENDPOINT=http://localhost:11434/v1
+# LLM_MODEL_NAME=llama3:8b
+# LLM_API_KEY=ollama
+
+# Option B (legacy — Anthropic/Claude):
+# ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
 # Optional: ELEVENLABS_API_KEY for voice
 ```
 
@@ -151,16 +167,24 @@ The bootstrap script handles everything:
 - **Claude Code check** — Reminds you to install Claude Code if missing
 - **Setup wizard** — Launches the interactive configuration
 
-### 4. Add Your API Keys
+### 4. Add Your API Keys or Configure a Local LLM
 
 ```powershell
 # Copy environment template
 Copy-Item "$env:USERPROFILE\.claude\.env.example" "$env:USERPROFILE\.claude\.env"
 
-# Edit with your API keys (use your preferred editor)
+# Edit with your environment choices
 notepad "$env:USERPROFILE\.claude\.env"
 
-# Required: ANTHROPIC_API_KEY
+# Option A (recommended — Local LLM via Ollama):
+# LLM_PROVIDER=OLLAMA
+# LLM_ENDPOINT=http://localhost:11434/v1
+# LLM_MODEL_NAME=llama3:8b
+# LLM_API_KEY=ollama
+
+# Option B (legacy — Anthropic/Claude):
+# ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
 # Optional: ELEVENLABS_API_KEY for voice
 ```
 
@@ -372,8 +396,14 @@ tail ~/.claude/voice-server/logs/voice-server.log
 ls -la ~/.claude/.env
 
 # Check format (no spaces around =)
-# Correct: ANTHROPIC_API_KEY=sk-ant-...
-# Wrong:   ANTHROPIC_API_KEY = sk-ant-...
+# Correct examples:
+#   LLM_PROVIDER=OLLAMA
+#   LLM_ENDPOINT=http://localhost:11434/v1
+#   LLM_MODEL_NAME=llama3:8b
+#   ANTHROPIC_API_KEY=sk-ant-... (if using Anthropic)
+# Wrong: spaces around the equals sign:
+#   LLM_PROVIDER = OLLAMA
+#   ANTHROPIC_API_KEY = sk-ant-...
 ```
 
 </details>

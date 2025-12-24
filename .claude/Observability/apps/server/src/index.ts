@@ -316,90 +316,74 @@ const server = Bun.serve({
       }
     }
 
-    // POST /api/haiku/summarize - Proxy for Haiku summarization (reads API key from ~/.claude/.env)
+    // POST /api/haiku/summarize - Proxy for Haiku summarization (supports Anthropic or Ollama)
     if (url.pathname === '/api/haiku/summarize' && req.method === 'POST') {
       try {
-        // Load .env from ~/.claude/.env
+        // Load .env from ~/.claude/.env (fallback if process.env doesn't have vars)
         const homeDir = process.env.HOME || '';
         const envPath = `${homeDir}/.claude/.env`;
 
-        let apiKey = '';
+        let envFile = '';
         try {
-          const envFile = await Bun.file(envPath).text();
-          const match = envFile.match(/ANTHROPIC_API_KEY=(.+)/);
-          if (match) {
-            apiKey = match[1].trim();
-          }
+          envFile = await Bun.file(envPath).text();
         } catch (err) {
-          console.error('Failed to read .env:', err);
+          // non-fatal; we'll rely on process.env if present
         }
 
-        if (!apiKey) {
-          return new Response(JSON.stringify({
-            success: false,
-            error: 'ANTHROPIC_API_KEY not configured in ~/.claude/.env'
-          }), {
-            status: 500,
-            headers: { ...headers, 'Content-Type': 'application/json' }
-          });
-        }
+        const readEnv = (key: string) => {
+          // prefer process.env, otherwise try parsing ~/.claude/.env
+          if (process.env[key]) return process.env[key] as string;
+          const m = envFile.match(new RegExp(`${key}=(.+)`));
+          return m ? m[1].trim() : '';
+        };
+
+        const provider = (readEnv('LLM_PROVIDER') || '').toUpperCase();
+        const llmEndpoint = readEnv('LLM_ENDPOINT');
+        const llmModel = readEnv('LLM_MODEL_NAME');
+        const llmApiKey = readEnv('LLM_API_KEY');
 
         const body = await req.json();
         const { prompt } = body;
 
         if (!prompt) {
-          return new Response(JSON.stringify({
-            success: false,
-            error: 'Missing prompt'
-          }), {
+          return new Response(JSON.stringify({ success: false, error: 'Missing prompt' }), {
             status: 400,
             headers: { ...headers, 'Content-Type': 'application/json' }
           });
         }
 
-        // Call Anthropic API
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01'
-          },
-          body: JSON.stringify({
-            model: 'claude-haiku-4-5',
-            max_tokens: 50,
-            messages: [{
-              role: 'user',
-              content: prompt
-            }]
-          })
-        });
+        // If configured to use Ollama, delegate to the Ollama client
+        if (provider === 'OLLAMA') {
+          try {
+            // Dynamically import OllamaClient relative to repo root
+            const { default: OllamaClient } = await import('../../../../../src/lib/ai/OllamaClient');
 
-        if (!response.ok) {
-          const error = await response.text();
-          return new Response(JSON.stringify({
-            success: false,
-            error: `Haiku API error: ${response.status}`,
-            details: error
-          }), {
-            status: response.status,
-            headers: { ...headers, 'Content-Type': 'application/json' }
-          });
-        }
+            // Use the centralized AI client (dispatcher) instead of calling Anthropic or Ollama directly.
+            try {
+              const { AI } = await import('../../../../../src/lib/ai/ClientFactory');
 
-        const data = await response.json();
-        return new Response(JSON.stringify({
-          success: true,
-          text: data.content?.[0]?.text || ''
-        }), {
-          headers: { ...headers, 'Content-Type': 'application/json' }
-        });
+              const anthPayload = {
+                model: 'claude-haiku-4-5',
+                max_tokens: 50,
+                messages: [{ role: 'user', content: prompt }]
+              } as any;
+
+              const resp = await AI.chatFromAnthropicPayload(anthPayload);
+              const text = AI.extractText(resp) || '';
+
+              return new Response(JSON.stringify({ success: true, text }), {
+                headers: { ...headers, 'Content-Type': 'application/json' }
+              });
+            } catch (err) {
+              console.error('Haiku via dispatcher failed:', err);
+              return new Response(JSON.stringify({ success: false, error: 'Haiku AI request failed', details: String(err) }), {
+                status: 500,
+                headers: { ...headers, 'Content-Type': 'application/json' }
+              });
+            }
       } catch (error) {
         console.error('Error in Haiku proxy:', error);
-        return new Response(JSON.stringify({
-          success: false,
-          error: 'Internal server error'
-        }), {
+        return new Response(JSON.stringify({ success: false, error: 'Internal server error' }), {
           status: 500,
           headers: { ...headers, 'Content-Type': 'application/json' }
         });

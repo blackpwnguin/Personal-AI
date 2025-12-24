@@ -9,7 +9,7 @@ This document defines what PAI (Personal AI Infrastructure) guarantees, what req
 
 ## 🎯 What is PAI?
 
-**PAI is a public template** for building personal AI infrastructure using Claude Code.
+**PAI is a public template** for building personal AI infrastructure. It is designed to work with Claude Code but is platform-agnostic and supports compatible LLM platforms (local or hosted), such as a self-hosted Ollama server.
 
 **PAI vs Kai:**
 - **PAI** = This public repository (sanitized template for everyone)
@@ -122,7 +122,7 @@ Some docs describe:
 ### **Required**
 - **PAI_DIR:** Defaults to `~/.claude` (override with env var if needed)
 - **Bun:** JavaScript/TypeScript runtime
-- **Claude Code:** v2.0+ recommended
+- **Claude Code:** recommended for Claude-based workflows; PAI also supports compatible local LLM servers (e.g., Ollama) or other providers
 - **Node/Bun:** For hook execution
 
 ### **Optional**

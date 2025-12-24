@@ -1,0 +1,23 @@
+# Default .aiignore for PAI
+node_modules/
+.git/
+dist/
+bin/
+logs/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.pdf
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Allow list examples (uncomment to include)
+#!important-file.txt

@@ -1,0 +1,21 @@
+{
+  "name": "personal_ai_infrastructure",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gui": "bun run src/server.ts",
+    "start": "bun run src/server.ts & bun run src/dashboard.ts & sleep 1 && open http://localhost:3003",
+    "test": "bun tools/test-ollama-client.ts",
+    "clean": "rm -rf \"$HOME/PAI_Memory\" && mkdir -p \"$HOME/PAI_Memory\"",
+    "print-map": "bun run tools/print-project-map.ts"
+    "start": "pkill -f 'src/server.ts' || true; pkill -f 'src/dashboard.ts' || true; bun run src/dashboard.ts & bun run src/server.ts & sleep 1 && open http://localhost:3003"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.1",
+    "duck-duck-scrape": "latest",
+    "elysia": "latest",
+    "ignore": "^6.0.0",
+    "openai": "latest"
+  }
+}

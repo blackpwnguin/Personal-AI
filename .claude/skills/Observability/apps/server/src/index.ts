@@ -316,34 +316,9 @@ const server = Bun.serve({
       }
     }
 
-    // POST /api/haiku/summarize - Proxy for Haiku summarization (reads API key from ~/.claude/.env)
+    // POST /api/haiku/summarize - Proxy for Haiku summarization
     if (url.pathname === '/api/haiku/summarize' && req.method === 'POST') {
       try {
-        // Load .env from ~/.claude/.env
-        const homeDir = process.env.HOME || '';
-        const envPath = `${homeDir}/.claude/.env`;
-
-        let apiKey = '';
-        try {
-          const envFile = await Bun.file(envPath).text();
-          const match = envFile.match(/ANTHROPIC_API_KEY=(.+)/);
-          if (match) {
-            apiKey = match[1].trim();
-          }
-        } catch (err) {
-          console.error('Failed to read .env:', err);
-        }
-
-        if (!apiKey) {
-          return new Response(JSON.stringify({
-            success: false,
-            error: 'ANTHROPIC_API_KEY not configured in ~/.claude/.env'
-          }), {
-            status: 500,
-            headers: { ...headers, 'Content-Type': 'application/json' }
-          });
-        }
-
         const body = await req.json();
         const { prompt } = body;
 
@@ -357,43 +332,29 @@ const server = Bun.serve({
           });
         }
 
-        // Call Anthropic API
-        const response = await fetch('https://api.anthropic.com/v1/messages', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01'
-          },
-          body: JSON.stringify({
+        // Use the centralized AI client (dispatcher) instead of calling Anthropic directly.
+        try {
+          const { AI } = await import('../../../../../../src/lib/ai/ClientFactory');
+
+          const anthPayload = {
             model: 'claude-haiku-4-5',
             max_tokens: 50,
-            messages: [{
-              role: 'user',
-              content: prompt
-            }]
-          })
-        });
+            messages: [{ role: 'user', content: prompt }]
+          } as any;
 
-        if (!response.ok) {
-          const error = await response.text();
-          return new Response(JSON.stringify({
-            success: false,
-            error: `Haiku API error: ${response.status}`,
-            details: error
-          }), {
-            status: response.status,
+          const resp = await AI.chatFromAnthropicPayload(anthPayload);
+          const text = AI.extractText(resp) || '';
+
+          return new Response(JSON.stringify({ success: true, text }), {
+            headers: { ...headers, 'Content-Type': 'application/json' }
+          });
+        } catch (err) {
+          console.error('Haiku through dispatcher failed:', err);
+          return new Response(JSON.stringify({ success: false, error: 'Haiku AI request failed', details: String(err) }), {
+            status: 500,
             headers: { ...headers, 'Content-Type': 'application/json' }
           });
         }
-
-        const data = await response.json();
-        return new Response(JSON.stringify({
-          success: true,
-          text: data.content?.[0]?.text || ''
-        }), {
-          headers: { ...headers, 'Content-Type': 'application/json' }
-        });
       } catch (error) {
         console.error('Error in Haiku proxy:', error);
         return new Response(JSON.stringify({

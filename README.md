@@ -122,6 +122,26 @@ cp ~/.claude/.env.example ~/.claude/.env
 nano ~/.claude/.env
 ```
 
+**Local LLM / API-Key Free Setup**
+
+If you prefer to run a local, private LLM (recommended for privacy), you can use an OpenAI-compatible server such as Ollama. This lets you run PAI without an Anthropic API key.
+
+1. Install a local LLM server (recommended: Ollama). See https://ollama.ai for install instructions.
+2. Copy and edit your environment file:
+
+```bash
+cp ~/.claude/.env.example ~/.claude/.env
+nano ~/.claude/.env
+
+# Set these variables for Ollama:
+# LLM_PROVIDER=OLLAMA
+# LLM_ENDPOINT=http://localhost:11434/v1
+# LLM_MODEL_NAME=llama3:8b
+# LLM_API_KEY=ollama
+```
+
+The Anthropic key (`ANTHROPIC_API_KEY`) is now optional — local LLMs are supported via the `LLM_` variables above.
+
 **5. Start Claude Code**
 ```bash
 source ~/.zshrc  # Load PAI environment

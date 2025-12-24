@@ -69,18 +69,22 @@ cp ${PAI_DIR}/hooks/some-hook.ts ~/Projects/PAI/.claude/hooks/
 
 ### Step 4: Sanitize Content
 Remove any:
-- API keys (`ANTHROPIC_API_KEY=sk-...`)
+ - Provider API keys (e.g., `ANTHROPIC_API_KEY=sk-...` or other provider keys such as `LLM_API_KEY=...`)
 - Personal emails (`daniel@danielmiessler.com`)
 - Private file paths (`/Users/daniel/.claude/skills/personal`)
 - References to private services
 
 Replace with placeholders:
 ```bash
-# Before
-ANTHROPIC_API_KEY=sk-ant-1234567890
+# Before (example of a real key)
+#   ANTHROPIC_API_KEY=sk-ant-1234567890
 
-# After
-ANTHROPIC_API_KEY=your_anthropic_api_key_here
+# After (replace with a neutral placeholder)
+#   ANTHROPIC_API_KEY=your_anthropic_api_key_here
+# Or for local LLM setups:
+#   LLM_PROVIDER=OLLAMA
+#   LLM_ENDPOINT=http://localhost:11434/v1
+#   LLM_MODEL_NAME=llama3:8b
 ```
 
 ### Step 5: Run Self-Test
